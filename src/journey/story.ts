@@ -76,4 +76,15 @@ export const PLACES: Place[] = [
       { name: "The mirror canal", line: "There is a second city down there. Its lights come on first." },
     ],
   },
+  {
+    name: "The Skyflower Valley",
+    line: "Where the morning keeps its blossoms floating in the clouds.",
+    side: "right",
+    dusk: "94 48 96",
+    spots: [
+      { name: "The moonpetal", line: "It opens only once a day, and only for someone who is arriving." },
+      { name: "The cloudfall", line: "Water that never reaches the ground, and never seems to mind." },
+      { name: "The lantern bridge", line: "Every lantern holds a wish that someone let go of on purpose." },
+    ],
+  },
 ];

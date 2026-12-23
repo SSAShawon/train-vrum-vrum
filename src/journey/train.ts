@@ -34,7 +34,7 @@ const PAINT = {
 const lamp = (hex: string, glow: number) => surf(hex, 1, 0, glow);
 
 /** Each coach wears the colours of the world it opens onto. */
-const LIVERY = ["#1f4a7a", "#1d4a37", "#157079", "#93401f", "#1d1b52"];
+const LIVERY = ["#1f4a7a", "#1d4a37", "#157079", "#93401f", "#1d1b52", "#8c4a72"];
 
 const R = 0.88;
 const CRANK = 0.36;
@@ -619,7 +619,7 @@ export class Train {
     const ga = leafA.build();
     const gb = leafB.build();
     const hitGeo = new THREE.BoxGeometry(L, 2.9, 2.5).translate(0, 2.3, 0);
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < LIVERY.length; i++) {
       const car = this.car(OFFSET.coach(i), 2.98, buildCoach(i));
       const p = portalMaterial(i);
       const panesMesh = new THREE.Mesh(glass, p.mat);

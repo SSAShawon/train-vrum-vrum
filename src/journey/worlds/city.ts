@@ -222,13 +222,13 @@ export function city(mirror: Mirror): World {
   const f = makeFrame();
   group.add(
     asKit(
-      sweep([[-2.5, -0.62], [-2.5, -0.36], [2.5, -0.36], [2.5, -0.62], [1.1, -1.7], [-1.1, -1.7], [-2.5, -0.62]], 1082, 1420, 1.6, (_x, _k, c) => c.set("#2b3058")),
+      sweep([[-2.5, -0.62], [-2.5, -0.36], [2.5, -0.36], [2.5, -0.62], [1.1, -1.7], [-1.1, -1.7], [-2.5, -0.62]], 1082, 1358, 1.6, (_x, _k, c) => c.set("#2b3058")),
       steel, true,
     ),
   );
-  group.add(asKit(sweep([[-2.62, -0.5], [-2.62, -0.36], [-2.5, -0.36]], 1082, 1420, 1.6, (_x, _k, c) => c.set("#ffb35a")), surf("#fff", 1, 0, 3)));
-  group.add(asKit(sweep([[2.5, -0.36], [2.62, -0.36], [2.62, -0.5]], 1082, 1420, 1.6, (_x, _k, c) => c.set("#59d8f0")), surf("#fff", 1, 0, 2.6)));
-  for (let x = 1088; x < 1330; x += 15) {
+  group.add(asKit(sweep([[-2.62, -0.5], [-2.62, -0.36], [-2.5, -0.36]], 1082, 1358, 1.6, (_x, _k, c) => c.set("#ffb35a")), surf("#fff", 1, 0, 3)));
+  group.add(asKit(sweep([[2.5, -0.36], [2.62, -0.36], [2.62, -0.5]], 1082, 1358, 1.6, (_x, _k, c) => c.set("#59d8f0")), surf("#fff", 1, 0, 2.6)));
+  for (let x = 1088; x < 1352; x += 15) {
     frameAtX(x, f);
     const a = Math.atan2(-f.fwd.z, f.fwd.x);
     k.at(f.pos.x, 0, f.pos.z, a, 1, () => {
@@ -239,7 +239,7 @@ export function city(mirror: Mirror): World {
       k.torus(lit(1, 3), 1.22, 0.06, 0, 0.6, 0, Math.PI / 2, 0, 0, 22, Math.PI * 2, 5);
     });
   }
-  group.add(trackBed(1076, 1420, { bare: true, sleeper: "#2a2c48" }));
+  group.add(trackBed(1076, 1358, { bare: true, sleeper: "#2a2c48" }));
 
   // Other people's journeys: night trains on the upper lines
   const lines = [
@@ -254,9 +254,9 @@ export function city(mirror: Mirror): World {
   const cg = carKit.build();
   const runs = lines.map((l) => {
     group.add(
-      asKit(sweep([[-0.6, -0.24], [-0.6, 0], [0.6, 0], [0.6, -0.24], [-0.6, -0.24]], 1050, 1390, 4, (_x, _k, c) => c.set("#262b52"), { offset: l.d, wobble: (x) => l.y - trackY(x) }), steel),
+      asKit(sweep([[-0.6, -0.24], [-0.6, 0], [0.6, 0], [0.6, -0.24], [-0.6, -0.24]], 1050, 1355, 4, (_x, _k, c) => c.set("#262b52"), { offset: l.d, wobble: (x) => l.y - trackY(x) }), steel),
     );
-    for (let x = 1078; x < 1390; x += 34) k.cyl(steel, 0.34, 0.5, l.y, x, l.y / 2 - 0.4, trackZ(x) + l.d, 8);
+    for (let x = 1078; x < 1355; x += 34) k.cyl(steel, 0.34, 0.5, l.y, x, l.y / 2 - 0.4, trackZ(x) + l.d, 8);
     const m = instances(cg, M.kit, Array.from({ length: l.n }, () => ({ x: 0, y: 0, z: 0 })), false, false);
     m.frustumCulled = false;
     group.add(m);

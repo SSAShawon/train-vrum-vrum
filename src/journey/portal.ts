@@ -167,6 +167,35 @@ const VISTAS = [
     c = mix(c, vec3(0.05, 0.05, 0.14), smoothstep(0.012, 0.008, abs(y - ry + 0.05)));
     return c;
   }`,
+  // The Skyflower Valley
+  /* glsl */ `
+  vec3 vista(vec2 p, vec2 k){
+    float y = p.y + k.y * 0.8;
+    vec3 c = mix(vec3(0.96, 0.66, 0.72), vec3(0.34, 0.33, 0.72), smoothstep(-0.55, 0.85, y));
+    vec2 sun = vec2(p.x * 0.42 + k.x * 8.0 - 0.2, y - 0.30);
+    c += vec3(1.2, 0.75, 0.55) * exp(-length(sun) * 2.6);
+    // Soft cloud floor
+    float bank = -0.20 + 0.07 * sin((p.x + k.x * 6.0) * 3.2) + 0.03 * sin((p.x + k.x * 9.0) * 7.7);
+    c = mix(c, vec3(1.45, 1.08, 1.08), smoothstep(0.018, -0.018, y - bank) * 0.85);
+    // Drifting islands and luminous blossoms
+    for(int i = 0; i < 3; i++){
+      float fi = float(i);
+      float x = (p.x + k.x * (11.0 - fi * 3.6)) * (0.55 + fi * 0.22) + fi * 2.3;
+      float id = floor(x);
+      float r = hash12(vec2(id, 44.0 + fi));
+      float h = -0.26 + r * 0.42 - fi * 0.05;
+      float w = 0.16 + 0.10 * r;
+      float d = abs(fract(x) - 0.5) / w;
+      float rock = smoothstep(1.0, 0.45, d + max(0.0, bank - y) * 2.5) * smoothstep(h - 0.13, h - 0.02, y) * step(y, h + 0.02);
+      c = mix(c, vec3(0.42, 0.36, 0.56), rock);
+      c = mix(c, vec3(0.58, 0.78, 0.52), rock * smoothstep(h - 0.04, h + 0.01, y));
+      vec2 fl = vec2((fract(x) - 0.5) / w, (y - h - 0.14) * 5.0);
+      float petal = smoothstep(0.55, 0.0, length(fl * vec2(1.0, 1.25))) * step(h, y);
+      c += mix(vec3(1.6, 0.85, 1.15), vec3(1.7, 1.35, 0.75), r) * petal * 0.9;
+      c += vec3(1.9, 1.5, 0.9) * exp(-length(fl) * 5.0) * step(h, y) * 0.6;
+    }
+    return c * 0.75;
+  }`,
 ];
 
 const COMMON = /* glsl */ `

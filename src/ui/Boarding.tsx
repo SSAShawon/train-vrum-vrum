@@ -19,7 +19,7 @@ export function Boarding({ progress, done }: { progress: number; done: boolean }
   }, [done]);
 
   if (gone) return null;
-  const lamps = Math.floor(progress * 6.01);
+  const lamps = Math.floor(progress * 7.01);
   return (
     <div ref={root} role="status" aria-label="Preparing the train" className="fixed inset-0 z-50 grid place-items-center overflow-hidden bg-[radial-gradient(120%_90%_at_50%_30%,#16305e,#0b1430_62%)]">
       <div className="w-[min(86vw,620px)]">
@@ -27,7 +27,7 @@ export function Boarding({ progress, done }: { progress: number; done: boolean }
           <div className="flex-[104]">
             <EngineMark lit={lamps > 0} />
           </div>
-          {[0, 1, 2, 3, 4].map((i) => (
+          {[0, 1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="flex-[66]">
               <CoachMark i={i} lit={lamps > i + 1} now={false} />
             </div>
