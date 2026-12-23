@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/* Phones on their side: wide enough for the desktop layout, but very little height. */
+@custom-variant short (@media (max-height: 520px));
+
+@font-face {
+  font-family: "Forum";
+  src: url("@fontsource/forum/files/forum-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  src: url("@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  src: url("@fontsource/alegreya-sans/files/alegreya-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: "Forum", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --font-sans: "Alegreya Sans", "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
+  --color-night: #0b1430;
+  --color-ink: #13224a;
+  --color-pine: #1c4635;
+  --color-cream: #f6ebd2;
+  --color-gold: #d8a648;
+  --color-amber: #ffbe62;
+}
+
+html {
+  background: var(--color-night);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  scrollbar-width: none;
+  overscroll-behavior: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+body {
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  background: var(--color-amber);
+  color: var(--color-night);
+}
+
+/* Words float in the open sky, so each caption brings its own patch of evening. */
+.sky-text {
+  text-shadow:
+    0 1px 2px rgba(6, 11, 30, 0.5),
+    0 0 12px rgba(6, 11, 30, 0.25);
+}
+.dusk {
+  --dusk: 6 13 38;
+  position: absolute;
+  inset: -60% -34% -56%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--dusk) / 0.52),
+    rgb(var(--dusk) / 0.46) 24%,
+    rgb(var(--dusk) / 0.3) 48%,
+    rgb(var(--dusk) / 0.12) 72%,
+    rgb(var(--dusk) / 0.03) 88%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.dusk[data-on="true"] {
+  opacity: 1;
+}
+
+.ticket {
+  filter: drop-shadow(0 10px 18px rgba(3, 7, 22, 0.45));
+}
+.ticket-body,
+.ticket-stub {
+  --notch: 8px;
+  background:
+    linear-gradient(rgba(19, 34, 74, 0.32), rgba(19, 34, 74, 0.32)) 0 7px / 100% 1px no-repeat,
+    linear-gradient(rgba(19, 34, 74, 0.32), rgba(19, 34, 74, 0.32)) 0 calc(100% - 7px) / 100% 1px no-repeat,
+    #f4e7c9;
+}
+.ticket-body {
+  transform-origin: 40% 50%;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 50%, #0000 96%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 3px at 100% 50%, #0000 90%, #000) 100% 0 / 50% 11px repeat-y;
+  mask:
+    radial-gradient(circle var(--notch) at 0 50%, #0000 96%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 3px at 100% 50%, #0000 90%, #000) 100% 0 / 50% 11px repeat-y;
+}
+.ticket-stub {
+  background-color: #eccb88;
+  transform-origin: 0 100%;
+  -webkit-mask:
+    radial-gradient(circle 3px at 0 50%, #0000 90%, #000) 0 0 / 51% 11px repeat-y,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 96%, #000) 100% 0 / 50% 100% no-repeat;
+  mask:
+    radial-gradient(circle 3px at 0 50%, #0000 90%, #000) 0 0 / 51% 11px repeat-y,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 96%, #000) 100% 0 / 50% 100% no-repeat;
+}
+.ticket:focus-visible .ticket-body {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+
+@media (max-height: 520px) {
+  .ticket {
+    zoom: 0.8;
+  }
+}
+
+.enamel {
+  height: 46px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #1c3a6d, #122a55);
+  box-shadow:
+    0 0 0 2px #f3e6c6,
+    inset 0 0 0 3px #142e5b,
+    inset 0 0 0 4px rgba(243, 230, 198, 0.75),
+    0 10px 22px rgba(3, 7, 22, 0.45);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.3s;
+}
+.enamel:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.18);
+}
+.enamel:focus-visible {
+  outline: 3px solid var(--color-amber);
+  outline-offset: 4px;
+}
+
+button:focus-visible {
+  outline-offset: 3px;
+}
+nav button:focus-visible {
+  outline: 2px solid var(--color-amber);
+  border-radius: 4px;
+}
+
+@keyframes beacon {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+.beacon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1.5px solid #ffd892;
+  animation: beacon 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon::after {
+    animation: none;
+    opacity: 0;
+  }
+}
