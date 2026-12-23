@@ -19,6 +19,7 @@ import { city } from "./worlds/city";
 import { coast } from "./worlds/coast";
 import { desert } from "./worlds/desert";
 import { forest } from "./worlds/forest";
+import { skyflower } from "./worlds/skyflower";
 import { overture, type Signal } from "./worlds/overture";
 import { terminus } from "./worlds/terminus";
 import { tunnel } from "./worlds/tunnel";
@@ -34,7 +35,7 @@ const curves = Object.fromEntries(
 ) as Record<Field, (t: number) => number>;
 
 /** Where one world gives way to the next. */
-const BORDERS = [124, 372, 600, 851, 1088, 1353];
+const BORDERS = [124, 372, 600, 851, 1088, 1353, 1593];
 const DEG = Math.PI / 180;
 const WHITE = new THREE.Color("#fff");
 const UP = new THREE.Vector3(0, 1, 0);
@@ -181,6 +182,7 @@ export class Stage {
       () => void add(coast()),
       () => void add(desert()),
       () => void add(city(this.mirror)),
+      () => void add(skyflower()),
       () => void add(terminus(letters)),
       () => {
         this.compose();
@@ -190,7 +192,7 @@ export class Stage {
         return this.renderer.compileAsync(this.scene, this.camera).catch(() => {});
       },
       // Visit each place once at thumbnail size, so nothing stutters on arrival.
-      ...[0, 4.5, 6.2, 8.4, 12.2, 15.8, 19.4, 23.1, 24.5].map((b) => () => {
+      ...[0, 4.5, 6.2, 8.4, 12.2, 15.8, 19.4, 22.9, 24.5, 26.7, 27.9].map((b) => () => {
         this.composer.setSize(96, 54, false);
         this.beat = b;
         this.frame(0);

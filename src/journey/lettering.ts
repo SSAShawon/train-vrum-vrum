@@ -8,12 +8,13 @@ const ROWS = [
   "THE COASTAL LINE",
   "THE DESERT ROUTE",
   "THE MIDNIGHT CITY",
+  "THE SKYFLOWER VALLEY",
   "G F R",
   "FARAWAY",
   "7",
   "GREAT FARAWAY RAILWAY",
 ];
-export const ROW = { coach: 0, tender: 5, name: 6, number: 7, railway: 8 };
+export const ROW = { coach: 0, tender: 6, name: 7, number: 8, railway: 9 };
 
 const W = 2048;
 const RH = 112;

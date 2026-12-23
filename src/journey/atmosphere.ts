@@ -124,6 +124,16 @@ const AIR = {
     env: 0.8, fill: 0.5, lamp: 1, exposure: 0.96, bloom: 0.8, sat: 1, contrast: 1,
     shadowTint: "#34305c", lightTint: "#fff0e0", vignette: 0.3, steamLit: "#ffe9dd", steamDark: "#a99cc2",
   },
+  sky: {
+    top: "#4a64c4", mid: "#d4a0c0", low: "#ffd2b4", glow: "#ffb492", glowA: 0.3, glowB: 0.4,
+    sun: [0.74, 0.26, 0.62], sunColor: "#ffe0b8", sunInt: 2.6,
+    hemiSky: "#e0c4ea", hemiGround: "#cfa4a4", hemi: 1.15,
+    fog: "#f2c6c4", haze: 0.0026, mist: 0.014, mistFall: 0.04, tint: 0.22,
+    stars: 0.16, disc: 1.6, discSize: 0.046, discColor: "#fff2dc",
+    cloud: 0.55, cloudAmt: 0.7, cloudLit: "#ffe3d4", cloudDark: "#b398cc",
+    env: 0.95, fill: 0.85, lamp: 0.9, exposure: 0.86, bloom: 0.95, sat: 1.1, contrast: 1.04,
+    shadowTint: "#54447e", lightTint: "#fff1dc", vignette: 0.28, steamLit: "#ffe8dc", steamDark: "#b49bcb",
+  },
   terminus: {
     top: "#2766c2", mid: "#c79fbe", low: "#ffcd9c", glow: "#ff9c62", glowA: 0.2, glowB: 0.5,
     sun: [0.86, 0.13, 0.5], sunColor: "#ffc27e", sunInt: 5.0,
@@ -165,7 +175,8 @@ const LINE: [number, AirName][] = [
   [86, "overture"], [114, "veil"], [130, "veil"], [160, "alpine"], [344, "alpine"], [357, "tunnel"], [386, "tunnel"],
   [404, "forest"], [570, "forest"], [592, "flood"], [602, "flood"], [634, "coast"], [826, "coast"], [846, "dust"],
   [858, "dust"], [888, "desert"], [1054, "desert"], [1080, "dusk"], [1096, "dusk"], [1124, "city"], [1290, "city"],
-  [1342, "cloud"], [1366, "cloud"], [1412, "terminus"],
+  [1332, "sky"], [1550, "sky"],
+  [1582, "cloud"], [1606, "cloud"], [1652, "terminus"],
 ];
 
 export const air = parse(AIR.overture as Raw);

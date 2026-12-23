@@ -442,7 +442,7 @@ export default function App() {
         onVisit={visit}
       />
 
-      <TrainNav show={aboard && !opening && tour < 0} at={end ? 5 : stop} seen={seen} hint={hint} onGo={visit} />
+      <TrainNav show={aboard && !opening && tour < 0} at={end ? PLACES.length - 1 : stop} seen={seen} hint={hint} onGo={visit} />
 
       <button
         type="button" aria-pressed={sound} aria-label={sound ? "Turn sound off" : "Turn sound on"}

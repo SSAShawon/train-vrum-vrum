@@ -83,15 +83,24 @@ export const SHOTS: Shot[] = [
   { t: 20.4, x: 1236, a: C(4), az: -28, el: 8, d: 24, y: 2.6, fov: 38, v: -0.16, pd: 1.2 },
   { t: 21.0, x: 1346, a: C(4) - 10, az: 10, el: 6, d: 18, y: 2.4, fov: 38, pd: 1.15 },
 
+  // The Skyflower Valley: up into the islands, past the moonpetal and the cloudfall
+  { t: 21.55, x: 1385, a: C(5), az: 14, el: 8, d: 42, y: 2, fov: 38, v: -0.22, pd: 1.15 },
+  { t: 22.1, x: 1418, a: C(5), az: -12, el: 11, d: 24, y: 2.4, fov: 37, v: -0.28, pd: 1.25 },
+  { t: 22.45, x: 1448, a: C(5), az: 10, el: 6, d: 12.6, y: 2.3, fov: 35, v: -0.32, pd: 1.42, pv: -0.34 },
+  { t: 23.35, x: 1448, a: C(5), az: -8, el: 5.5, d: 11.8, y: 2.3, fov: 35, v: -0.32, pd: 1.42, pv: -0.34 },
+  { t: 23.85, x: 1490, a: C(5), az: 24, el: 9, d: 26, y: 2.4, fov: 37, v: -0.14, pd: 1.2 },
+  { t: 24.45, x: 1540, a: C(5) + 6, az: 8, el: 6, d: 14, y: 2.4, fov: 40, pd: 1.1 },
+  { t: 24.9, x: 1580, a: C(5) - 6, az: -18, el: 8, d: 30, y: 2.6, fov: 38, v: -0.1, pd: 1.15 },
+
   // The terminus above the clouds: over the roof, down through the glass, along
   // the platform, and out under the great arch. The last frame rhymes with the first.
-  { t: 21.7, x: 1420, a: 30, az: -30, el: 8, d: 52, y: 4, fov: 38, v: -0.1, pd: 1.1 },
-  { t: 22.4, x: 1478, a: 26, az: -46, el: 17, d: 84, y: 8, fov: 38, v: -0.12, pd: 1.1 },
-  { t: 23.1, x: 1512, a: 20, az: 16, el: 5, d: 7.6, y: 2.6, fov: 52, v: -0.04, pd: 1 },
-  { t: 23.5, x: 1543, a: 12, az: 46, el: 4, d: 8, y: 2.6, fov: 52, pd: 1 },
-  { t: 23.75, x: 1562, a: 8.5, az: 58, el: 4, d: 13, y: 2.6, fov: 44, pd: 1 },
-  { t: 24.3, x: 1580, a: 5.3, az: 44, el: 4.6, d: 32, y: 2.6, fx: 0.6, fov: 35, u: -0.1, v: -0.32, pd: 1.25, pv: -0.36 },
-  { t: 24.7, x: 1580.01, a: 5.3, az: 42, el: 4.4, d: 31, y: 2.6, fx: 0.6, fov: 35, u: -0.1, v: -0.32, pd: 1.25, pv: -0.36 },
+  { t: 25.3, x: 1660, a: 30, az: -30, el: 8, d: 52, y: 4, fov: 38, v: -0.1, pd: 1.1 },
+  { t: 26.0, x: 1718, a: 26, az: -46, el: 17, d: 84, y: 8, fov: 38, v: -0.12, pd: 1.1 },
+  { t: 26.7, x: 1752, a: 20, az: 16, el: 5, d: 7.6, y: 2.6, fov: 52, v: -0.04, pd: 1 },
+  { t: 27.1, x: 1783, a: 12, az: 46, el: 4, d: 8, y: 2.6, fov: 52, pd: 1 },
+  { t: 27.35, x: 1802, a: 8.5, az: 58, el: 4, d: 13, y: 2.6, fov: 44, pd: 1 },
+  { t: 27.9, x: 1820, a: 5.3, az: 44, el: 4.6, d: 32, y: 2.6, fx: 0.6, fov: 35, u: -0.1, v: -0.32, pd: 1.25, pv: -0.36 },
+  { t: 28.3, x: 1820.01, a: 5.3, az: 42, el: 4.4, d: 31, y: 2.6, fx: 0.6, fov: 35, u: -0.1, v: -0.32, pd: 1.25, pv: -0.36 },
 ];
 
 /** While the film is inside one of these, that coach is awake and its door open. */
@@ -101,6 +110,7 @@ export const STOPS = [
   { from: 11.45, open: 11.95, to: 12.95, at: 12.25 },
   { from: 15.0, open: 15.5, to: 16.5, at: 15.8 },
   { from: 18.6, open: 19.1, to: 20.1, at: 19.4 },
+  { from: 22.1, open: 22.6, to: 23.6, at: 22.9 },
 ];
 
 export const LENGTH = SHOTS[SHOTS.length - 1].t;

@@ -10,12 +10,12 @@ import { sweep, trackY, trackZ } from "../track";
 import { limb } from "./forest";
 
 const LEVEL = 25;
-const HALL = { x0: 1476, x1: 1560, half: 15.5, rise: 19 };
+const HALL = { x0: 1716, x1: 1800, half: 15.5, rise: 19 };
 
 /** A floor of cloud lit from the side, folding slowly. */
 function cloudSea() {
   const g = new THREE.PlaneGeometry(940, 860, 210, 190).rotateX(-Math.PI / 2);
-  g.translate(1610, LEVEL, 170);
+  g.translate(1850, LEVEL, 170);
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...atmosUniforms(), uSunColor: U.uSunColor },
     vertexShader: /* glsl */ `
@@ -36,10 +36,12 @@ function cloudSea() {
         float e = 3.0;
         vN = normalize(vec3(h - bank(p.xz + vec2(e, 0.0)), e * 0.72, h - bank(p.xz + vec2(0.0, e))));
         // Keep the banks below the rails and out of the hall.
-        float line = exp(-pow(p.z / 26.0, 2.0)) * smoothstep(1330.0, 1370.0, p.x);
+        float line = exp(-pow(p.z / 26.0, 2.0)) * smoothstep(1570.0, 1610.0, p.x);
         p.y += h - line * max(h + 5.0, 0.0);
         // Where the line is still climbing, the cloud hangs below it.
-        p.y -= exp(-pow(p.z / 70.0, 2.0)) * (1.0 - smoothstep(1372.0, 1436.0, p.x)) * 24.0;
+        p.y -= exp(-pow(p.z / 70.0, 2.0)) * (1.0 - smoothstep(1612.0, 1676.0, p.x)) * 24.0;
+        // The sea of clouds opens out only after the Skyflower Valley.
+        p.y -= (1.0 - smoothstep(1560.0, 1660.0, p.x)) * 34.0;
         vWPos = p;
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
@@ -108,9 +110,9 @@ export function terminus(letters: Lettering): World {
   const Y = 34;
 
   group.add(cloudSea());
-  group.add(trackBed(1330, 1640, { ballast: "#c8b49c" }));
-  group.add(viaduct(1386, 1474, { bay: 11, ground: () => 8, stone: surf("#ecd6b6", 0.9), trim: surf("#fbeed4", 0.85), width: 4.4 }));
-  group.add(viaduct(1562, 1650, { bay: 11, ground: () => 8, stone: surf("#ecd6b6", 0.9), trim: surf("#fbeed4", 0.85), width: 4.4 }));
+  group.add(trackBed(1593, 1880, { ballast: "#c8b49c" }));
+  group.add(viaduct(1626, 1714, { bay: 11, ground: () => 8, stone: surf("#ecd6b6", 0.9), trim: surf("#fbeed4", 0.85), width: 4.4 }));
+  group.add(viaduct(1802, 1890, { bay: 11, ground: () => 8, stone: surf("#ecd6b6", 0.9), trim: surf("#fbeed4", 0.85), width: 4.4 }));
 
   const { x0, x1, half, rise } = HALL;
   const len = x1 - x0;
@@ -350,7 +352,7 @@ export function terminus(letters: Lettering): World {
 
   // The worlds already crossed, and the lines that lead back out to them
   const isl = [
-    { x: 1448, y: 34, z: 216, R: 27 }, { x: 1520, y: 33, z: 186, R: 20 }, { x: 1664, y: 40, z: 84, R: 20 }, { x: 1706, y: 48, z: 142, R: 23 }, { x: 1726, y: 40, z: 34, R: 22 },
+    { x: 1688, y: 34, z: 216, R: 27 }, { x: 1760, y: 33, z: 186, R: 20 }, { x: 1904, y: 40, z: 84, R: 20 }, { x: 1946, y: 48, z: 142, R: 23 }, { x: 1966, y: 40, z: 34, R: 22 },
   ];
   const firs: Item[] = [];
   island(k, isl[0].x, isl[0].y, isl[0].z, isl[0].R, surf("#f1f4ff", 0.9), 1, (R) => {
@@ -429,7 +431,7 @@ export function terminus(letters: Lettering): World {
 
   // Rails fanning out from the station toward every one of them
   const ways: [number, number, number][][] = isl.map((i) => [
-    [1640, Y - 0.4, 0], [1656 + (i.x - 1600) * 0.1, Y, i.z * 0.12], [lerp(1650, i.x, 0.55), lerp(Y, i.y, 0.5) + 2, i.z * 0.5], [i.x - (i.x - 1640) * 0.08, i.y + 0.9, i.z - i.R * 0.8],
+    [1880, Y - 0.4, 0], [1896 + (i.x - 1840) * 0.1, Y, i.z * 0.12], [lerp(1890, i.x, 0.55), lerp(Y, i.y, 0.5) + 2, i.z * 0.5], [i.x - (i.x - 1880) * 0.08, i.y + 0.9, i.z - i.R * 0.8],
   ]);
   for (const w of ways) {
     const c = new THREE.CatmullRomCurve3(w.map((p) => new THREE.Vector3(...p)));
@@ -450,23 +452,23 @@ export function terminus(letters: Lettering): World {
       }
     }
   }
-  group.add(asKit(sweep([[-3.2, -0.5], [3.2, -0.5]], 1636, 1660, 4, (_x, _k, c) => c.set("#f6e7cb")), cream));
+  group.add(asKit(sweep([[-3.2, -0.5], [3.2, -0.5]], 1876, 1900, 4, (_x, _k, c) => c.set("#f6e7cb")), cream));
 
   group.add(k.mesh(M.kit), gl.mesh());
 
   const banks: Parameters<typeof mist>[0] = [];
   for (let i = 0; i < 34; i++) {
-    const x = 1370 + r() * 330;
+    const x = 1610 + r() * 330;
     const zz = (r() < 0.35 ? -1 : 1) * (12 + r() * 120);
     banks.push({ x, y: LEVEL + 1 + r() * 5, z: zz, w: 26 + r() * 34, h: 4 + r() * 6, a: 0.7 });
   }
   for (const i of isl) for (let j = 0; j < 3; j++) banks.push({ x: i.x + (r() - 0.5) * i.R * 2, y: i.y - 6 - r() * 6, z: i.z - i.R * 0.8, w: 20 + r() * 12, h: 4 + r() * 3, a: 0.8 });
   group.add(mist(banks, { tint: "#fff0e4", drift: 1.6 }));
-  group.add(birds(Array.from({ length: 26 }, () => ({ x: 1470 + r() * 150, y: 50 + r() * 26, z: -14 + r() * 110, r: 10 + r() * 22, s: 0.6 + r() * 0.5 })), "#fff2de"));
+  group.add(birds(Array.from({ length: 26 }, () => ({ x: 1710 + r() * 150, y: 50 + r() * 26, z: -14 + r() * 110, r: 10 + r() * 22, s: 0.6 + r() * 0.5 })), "#fff2de"));
   group.add(motes({ count: 220, box: [70, 34, 70], velocity: [0.4, 0.2, 0.2], sway: 1, size: [0.02, 0.055], color: "#ffd9a0", power: 2.4, blink: 0.4, soft: 0.5 }));
 
   return {
-    group, span: [1353.01, 1800],
+    group, span: [1593.01, 2040],
     ground: (x, z) => (x > x0 - 8 && x < x1 + 8 && Math.abs(z) < half + 8 ? trackY(x) + 1 : LEVEL + 6 - Math.exp(-Math.pow((z - trackZ(x)) / 30, 2)) * 4),
     update: (t) => {
       for (const h of clock.children) h.rotation.x = t * 0.02 * h.userData.speed + 0.8;
