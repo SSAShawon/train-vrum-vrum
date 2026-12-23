@@ -5,7 +5,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { LENGTH, STOPS } from "./journey/shots";
 import { Stage } from "./journey/stage";
 import { FINALE, OPENING, PLACES } from "./journey/story";
+import { hasSpot, hasWorld, loadJournal, saveJournal, spotId, totalSpots, worldsReached, type Journal } from "./journey/journal";
 import { Boarding } from "./ui/Boarding";
+import { Passport, PassportButton } from "./ui/Passport";
 import { SteamText } from "./ui/SteamText";
 import { Enamel, Ticket } from "./ui/Ticket";
 import { TrainNav } from "./ui/TrainNav";
@@ -29,6 +31,19 @@ export default function App() {
   const pins = useRef<(HTMLButtonElement | null)[]>([]);
   const wayIn = useRef<HTMLButtonElement>(null);
   const wayOut = useRef<HTMLButtonElement>(null);
+  const passportBtn = useRef<HTMLButtonElement>(null);
+
+  const [journal, setJournal] = useState<Journal>(() => loadJournal());
+  const journalRef = useRef(journal);
+  const savedAt = useRef({ beat: journal.beat, at: 0 });
+  const [passportOpen, setPassportOpen] = useState(false);
+
+  const updateJournal = useCallback((fn: (j: Journal) => Journal) => {
+    const next = fn(journalRef.current);
+    journalRef.current = next;
+    setJournal(next);
+    saveJournal(next);
+  }, []);
 
   const [built, setBuilt] = useState(0);
   const [aboard, setAboard] = useState(false);
@@ -42,7 +57,7 @@ export default function App() {
   const [spot, setSpot] = useState(-1);
   const [sound, setSound] = useState(false);
   const [hint, setHint] = useState(false);
-  const live = useRef({ tour: -1, stop: -1, busy: false });
+  const live = useRef({ tour: -1, stop: -1, busy: false, passport: false });
 
   /* ------------------------------------------------------------------ setup */
   useEffect(() => {
@@ -102,6 +117,17 @@ export default function App() {
           setSeen(lastSeen(b));
           setOpening(b < 0.3);
           setEnd(b > LENGTH - 0.75);
+          const now = performance.now();
+          if (Math.abs(b - savedAt.current.beat) > 0.25 || now - savedAt.current.at > 2000) {
+            savedAt.current = { beat: b, at: now };
+            const worlds = worldsReached(b);
+            updateJournal((j) => ({
+              ...j,
+              beat: b,
+              maxBeat: Math.max(j.maxBeat, b),
+              worlds: [...new Set([...j.worlds, ...worlds])],
+            }));
+          }
         },
       });
       s.run();
@@ -131,10 +157,18 @@ export default function App() {
   const start = useCallback(() => {
     const s = stage.current;
     if (!s) return;
+    updateJournal((j) => ({ ...j, beat: 0 }));
     s.cleared = true;
     s.whistle();
     gsap.delayedCall(s.calm ? 0 : 1.1, () => ride(FIRST_LIGHT, 8));
     gsap.delayedCall(9.6, () => setHint(s.beat < FIRST_LIGHT + 0.4));
+  }, [ride, updateJournal]);
+
+  const resume = useCallback(() => {
+    const s = stage.current;
+    if (!s || journalRef.current.beat <= 0.5) return;
+    s.cleared = true;
+    ride(journalRef.current.beat, 2.6);
   }, [ride]);
 
   const visit = useCallback(
@@ -152,6 +186,7 @@ export default function App() {
     if (!s || live.current.busy) return;
     const film = s.enter(i);
     if (!film) return;
+    if (!hasWorld(journalRef.current, i)) updateJournal((j) => ({ ...j, worlds: [...j.worlds, i] }));
     live.current.tour = i;
     live.current.busy = true;
     document.documentElement.style.overflow = "hidden";
@@ -189,13 +224,18 @@ export default function App() {
 
   /* ------------------------------------------------- pointer, keys, dragging */
   useEffect(() => {
+    live.current.passport = passportOpen;
+  }, [passportOpen]);
+
+  useEffect(() => {
     if (!aboard) return;
     const s = stage.current!;
-    const onUi = (e: Event) => (e.target as HTMLElement).closest?.("button, a, nav") !== null;
+    const onUi = (e: Event) => (e.target as HTMLElement).closest?.("button, a, nav, [role=dialog]") !== null;
     const drag = { on: false, x: 0, y: 0, yaw: 0, pitch: 0, far: 0 };
     let over = -1;
 
     const move = (e: PointerEvent) => {
+      if (live.current.passport) return;
       if (e.pointerType === "mouse") s.pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
       if (s.tour) {
         if (!drag.on) return;
@@ -215,7 +255,7 @@ export default function App() {
       }
     };
     const down = (e: PointerEvent) => {
-      if (!s.tour || onUi(e)) return;
+      if (live.current.passport || !s.tour || onUi(e)) return;
       Object.assign(drag, { on: true, x: e.clientX, y: e.clientY, yaw: s.tour.toYaw, pitch: s.tour.toPitch, far: 0 });
       document.documentElement.style.cursor = "grabbing";
     };
@@ -224,13 +264,18 @@ export default function App() {
       document.documentElement.style.cursor = s.tour ? "grab" : "";
     };
     const click = (e: MouseEvent) => {
-      if (onUi(e) || s.tour) return;
+      if (live.current.passport || onUi(e) || s.tour) return;
       const hit = s.pick(e.clientX, e.clientY);
       if (hit < 0 || s.beat < 0.3) return;
       if (hit === live.current.stop) enter(hit);
       else visit(hit);
     };
     const key = (e: KeyboardEvent) => {
+      if (live.current.passport) return;
+      if (!s.tour && (e.key === "p" || e.key === "P")) {
+        setPassportOpen(true);
+        return;
+      }
       if (s.tour) {
         if (e.key === "Escape") leave();
         if (e.key === "ArrowLeft") s.tour.toYaw = Math.min(46, s.tour.toYaw + 9);
@@ -301,6 +346,11 @@ export default function App() {
             <div inert={!(aboard && opening)} className={`mt-7 transition-opacity short:mt-3 ${aboard && opening ? "opacity-100 delay-[3200ms] duration-1000" : "opacity-0 duration-500"}`}>
               <Ticket label={OPENING.start} onUse={start} onEager={(v) => stage.current && (stage.current.eager = v)} />
             </div>
+            {journal.beat > 0.5 && journal.beat < LENGTH - 0.75 && (
+              <div inert={!(aboard && opening)} className={`mt-4 transition-opacity ${aboard && opening ? "opacity-100 delay-[3500ms] duration-1000" : "opacity-0 duration-500"}`}>
+                <Enamel onClick={resume}>Continue the journey</Enamel>
+              </div>
+            )}
           </section>
 
           {/* One caption for each coach, set in the sky above it */}
@@ -330,7 +380,15 @@ export default function App() {
             <section aria-label={`Exploring ${place.name}`} className={`absolute inset-0 transition-opacity duration-700 ${arrived ? "opacity-100" : "opacity-0"}`} inert={!arrived}>
               {place.spots.map((sp, i) => (
                 <button
-                  key={sp.name} type="button" ref={(el) => void (pins.current[i] = el)} onClick={() => setSpot(i === spot ? -1 : i)} aria-pressed={spot === i}
+                  key={sp.name} type="button" ref={(el) => void (pins.current[i] = el)}
+                  onClick={() => {
+                    setSpot(i === spot ? -1 : i);
+                    if (i !== spot && tour >= 0 && !hasSpot(journalRef.current, tour, i)) {
+                      const id = spotId(tour, i);
+                      updateJournal((j) => (j.spots.includes(id) ? j : { ...j, spots: [...j.spots, id] }));
+                    }
+                  }}
+                  aria-pressed={spot === i}
                   className="group pointer-events-auto invisible absolute left-0 top-0 cursor-pointer outline-none"
                 >
                   <span className="flex -translate-x-[22px] -translate-y-1/2 items-center gap-1 group-data-[flip=true]:-translate-x-[calc(100%-22px)] group-data-[flip=true]:flex-row-reverse">
@@ -366,6 +424,23 @@ export default function App() {
           </section>
         </div>
       </main>
+
+      <PassportButton
+        show={aboard && tour < 0 && !passportOpen}
+        found={journal.spots.length}
+        total={totalSpots}
+        buttonRef={passportBtn}
+        onClick={() => setPassportOpen(true)}
+      />
+      <Passport
+        journal={journal}
+        show={passportOpen}
+        onClose={() => {
+          setPassportOpen(false);
+          requestAnimationFrame(() => passportBtn.current?.focus({ preventScroll: true }));
+        }}
+        onVisit={visit}
+      />
 
       <TrainNav show={aboard && !opening && tour < 0} at={end ? 5 : stop} seen={seen} hint={hint} onGo={visit} />
 
