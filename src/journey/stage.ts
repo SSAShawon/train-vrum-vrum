@@ -49,7 +49,6 @@ const _look = new THREE.Vector3();
 
 interface Tier {
   pixel: number;
-  msaa: number;
   dof: boolean;
   mirror: number;
   shadow: number;
@@ -57,15 +56,15 @@ interface Tier {
 
 /** Picture settings, richest first. The stage steps down if frames run late. */
 const DESK: Tier[] = [
-  { pixel: 1.75, msaa: 4, dof: true, mirror: 0.6, shadow: 2048 },
-  { pixel: 1.25, msaa: 4, dof: true, mirror: 0.45, shadow: 2048 },
-  { pixel: 1.0, msaa: 2, dof: false, mirror: 0.4, shadow: 1024 },
-  { pixel: 0.75, msaa: 0, dof: false, mirror: 0.3, shadow: 1024 },
+  { pixel: 1.35, dof: true, mirror: 0.45, shadow: 2048 },
+  { pixel: 1.15, dof: true, mirror: 0.4, shadow: 1024 },
+  { pixel: 1.0, dof: false, mirror: 0.35, shadow: 1024 },
+  { pixel: 0.8, dof: false, mirror: 0.25, shadow: 1024 },
 ];
 const HAND: Tier[] = [
-  { pixel: 2.0, msaa: 2, dof: false, mirror: 0.35, shadow: 1024 },
-  { pixel: 1.5, msaa: 0, dof: false, mirror: 0.3, shadow: 1024 },
-  { pixel: 1.1, msaa: 0, dof: false, mirror: 0.25, shadow: 1024 },
+  { pixel: 1.5, dof: false, mirror: 0.35, shadow: 1024 },
+  { pixel: 1.25, dof: false, mirror: 0.3, shadow: 1024 },
+  { pixel: 1.0, dof: false, mirror: 0.25, shadow: 1024 },
 ];
 
 export interface Tour {
@@ -100,6 +99,9 @@ export class Stage {
   veil = { amount: 0, color: new THREE.Color("#ffe9c2") };
   /** Called after every frame, once the camera has settled for that frame. */
   onFrame: (() => void) | null = null;
+  /** Called if the browser loses the WebGL context, so the page can recover. */
+  onLost: (() => void) | null = null;
+  private lost = false;
   adaptive = true;
 
   private pose = {} as Record<Field, number>;
@@ -215,8 +217,14 @@ export class Stage {
   }
 
   private compose() {
-    const t = this.tiers[this.tier];
-    this.composer = new EffectComposer(this.renderer, { frameBufferType: THREE.HalfFloatType, multisampling: t.msaa });
+    // Multisampled HalfFloat targets are unsupported on many GPUs and can blank
+    // the whole canvas; fall back to 8-bit buffers when float colour isn't available.
+    const gl = this.renderer.getContext();
+    const floatOk = !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float");
+    this.composer = new EffectComposer(this.renderer, {
+      frameBufferType: floatOk ? THREE.HalfFloatType : THREE.UnsignedByteType,
+      multisampling: 0,
+    });
     this.dof = new DepthOfFieldEffect(this.camera, { focusDistance: 10, focusRange: 10, bokehScale: 3, resolutionScale: 0.5 });
     this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.9, luminanceSmoothing: 0.35, intensity: 1, radius: 0.72 });
 
@@ -243,8 +251,6 @@ export class Stage {
   private settle() {
     const t = this.tiers[this.tier];
     this.dofPass.enabled = t.dof;
-    // Dense screens already smooth their own edges.
-    this.composer.multisampling = Math.min(window.devicePixelRatio || 1, t.pixel) > 1.4 ? Math.min(t.msaa, 2) : t.msaa;
     if (this.sun.shadow.mapSize.x !== t.shadow) {
       this.sun.shadow.mapSize.set(t.shadow, t.shadow);
       this.sun.shadow.map?.dispose();
@@ -329,6 +335,13 @@ export class Stage {
   }
 
   frame(dt: number) {
+    if (this.renderer.getContext().isContextLost()) {
+      if (!this.lost) {
+        this.lost = true;
+        this.onLost?.();
+      }
+      return;
+    }
     this.clock += dt;
     U.uTime.value = this.clock;
     this.read();

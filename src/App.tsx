@@ -74,6 +74,18 @@ export default function App() {
     s.calm = quiet();
     let trigger: gsap.core.Tween | undefined;
     let gone = false;
+    let recovering = false;
+    const recover = () => {
+      if (recovering) return;
+      recovering = true;
+      window.setTimeout(() => window.location.reload(), 700);
+    };
+    s.onLost = recover;
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      recover();
+    };
+    canvas.current?.addEventListener("webglcontextlost", onContextLost);
 
     const onResize = () => s.resize();
     const point = { x: 0, y: 0 };
@@ -138,6 +150,7 @@ export default function App() {
 
     return () => {
       gone = true;
+      canvas.current?.removeEventListener("webglcontextlost", onContextLost);
       window.removeEventListener("resize", onResize);
       trigger?.scrollTrigger?.kill();
       trigger?.kill();

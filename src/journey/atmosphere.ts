@@ -337,7 +337,7 @@ export function bakeReflections(renderer: THREE.WebGLRenderer) {
     applyAir(0);
     ground.material.color.copy(air.hemiGround).multiplyScalar(0.35 * air.hemi);
     strip.color.copy(air.sunColor).lerp(air.hemiSky, 0.35).multiplyScalar(0.9 + air.sunInt * 0.5);
-    out[name] = pm.fromScene(scene, 0.03, 0.1, 100, { size: 128 }).texture;
+    out[name] = pm.fromScene(scene, 0.03, 0.1, 100, { size: 64 }).texture;
   }
   pm.dispose();
   return out;
