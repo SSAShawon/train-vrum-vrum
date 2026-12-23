@@ -139,6 +139,8 @@ export class Stage {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.setClearColor("#050a1e", 1);
+    this.camera.near = 0.4;
+    this.camera.far = 2600;
     this.camera.layers.enable(NO_MIRROR);
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;
     if (small || window.matchMedia("(pointer: coarse)").matches) this.tiers = HAND;

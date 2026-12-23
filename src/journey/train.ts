@@ -794,8 +794,8 @@ export class Train {
       U.uCarDir.value[i].setFromMatrixColumn(c.group.matrix, 0);
     });
     _v.set(5.3 - 8.8, 1.9, 0).applyMatrix4(this.loco.group.matrix);
-    U.uCar.value[5].set(_v.x, _v.y, _v.z, 0.32 * lit);
-    U.uCarDir.value[5].setFromMatrixColumn(this.loco.group.matrix, 0).multiplyScalar(0.15);
+    U.uCar.value[6].set(_v.x, _v.y, _v.z, 0.32 * lit);
+    U.uCarDir.value[6].setFromMatrixColumn(this.loco.group.matrix, 0).multiplyScalar(0.15);
 
     this.breathe(steam, ds, dt, restless);
   }
