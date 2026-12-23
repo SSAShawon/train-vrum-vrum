@@ -61,13 +61,13 @@ function flower(k: Kit, gl: Glows, x: number, y: number, z: number, s: number, p
     k.sphere(leaf, 0.8 * s, -1.1 * s, 4.4 * s, 1.1 * s, 9, 1.3, 0.2, 0.6);
     k.at(0, 8.6 * s, 0, 0, s, () => {
       for (let i = 0; i < 7; i++) {
-        k.at(0, 0, 0, (i * Math.PI * 2) / 7 + seed, s, () => {
+        k.at(0, 0, 0, (i * Math.PI * 2) / 7 + seed, 1, () => {
           k.sphere(outer, 1, 0, 0.25, 1.75, 10, 0.66, 0.16, 1.25);
           k.sphere(outer, 1, 0, 0.62, 1.0, 9, 0.45, 0.12, 0.8);
         }, -0.24);
       }
       for (let i = 0; i < 5; i++) {
-        k.at(0, 0.42, 0, (i * Math.PI * 2) / 5 + seed + 0.3, s, () => {
+        k.at(0, 0.42, 0, (i * Math.PI * 2) / 5 + seed + 0.3, 1, () => {
           k.sphere(inner, 1, 0, 0.12, 0.95, 9, 0.48, 0.16, 0.78);
         }, -0.45);
       }
@@ -176,38 +176,39 @@ export function skyflower(): World {
       const q = Math.sqrt(r()) * R * 0.78;
       crowns.push({ x: x + Math.cos(a) * q, y: y + 0.5, z: z + Math.sin(a) * q, sx: 1.6 + r() * 2.2, sy: 1.1 + r() * 1.3, sz: 1.6 + r() * 2.2, ry: r() * 6 });
     }
-    banks.push({ x, y: y - R * 0.95, z, w: R * 1.5, h: 3.5 + r() * 2, a: 0.55 });
+    banks.push({ x, y: y - R * 0.95, z, w: R * 1.2, h: 3 + r() * 1.5, a: 0.28 });
     return { x, y, z };
   };
 
   // The three sights of the valley, placed where the coach window looks
-  const moon = isle(1438, 44, trackY(1438) - 1.5, 17, 3.1, blossom, (R) => {
+  const moon = isle(1438, 46, trackY(1438) - 1.5, 15, 3.1, blossom, (R) => {
     flower(k, gl, -2, 0.3, 2, 1.35, "#ffc4d8", "#fff0be", 0.4);
     for (let i = 0; i < 4; i++) {
       const a = i * 1.57 + 0.4;
       k.tube(surf("#8aa875", 0.85), [[0, 0, 0], [Math.cos(a) * R * 0.5, -R * 0.35, Math.sin(a) * R * 0.5], [Math.cos(a) * R * 0.75, -R * 0.85, Math.sin(a) * R * 0.75]], 0.22, 12, 5);
     }
   });
-  const fall = isle(1492, 78, trackY(1492) + 4.5, 21, 5.3, rose, (R) => {
+  const fall = isle(1492, 78, trackY(1492) + 4.5, 18, 5.3, rose, (R) => {
     flower(k, gl, 6, 0.3, -4, 0.95, "#e9c8ff", "#ffe4a8", 1.3);
     flower(k, gl, -7, 0.3, 5, 0.78, "#ffd9b8", "#fff2c8", 2.2);
     k.sphere(surf("#c9efff", 0.25, 0, 2), 1.3, 0, 0.35, R * 0.78, 12);
     gl.add(0, 1.2, R * 0.78, 4.5, "#bdeaff", 0.5, 0.08);
   });
-  const bridge = isle(1408, 28, trackY(1408) - 3.5, 12, 7.2, meadow);
-  isle(1372, -42, trackY(1372) - 5, 11, 9.4, meadow);
-  isle(1382, 68, trackY(1382) + 3, 13, 11.6, blossom, () => flower(k, gl, 0, 0.3, 0, 0.85, "#ffd7e6", "#fff1c2", 0.9));
-  isle(1468, -50, trackY(1468) - 7, 14, 13.8, rose, () => flower(k, gl, 2, 0.3, -2, 1.0, "#f6d0ff", "#ffe6b4", 1.7));
-  isle(1528, 36, trackY(1528) - 2, 12, 15.1, meadow, () => flower(k, gl, -3, 0.3, 0, 0.9, "#ffcfd4", "#fff0bc", 2.5));
-  isle(1556, -54, trackY(1556) - 4, 15, 17.5, blossom);
+  const bridge = isle(1408, 30, trackY(1408) - 3.5, 11, 7.2, meadow);
+  // Everything on the visitor's side stays well back from the camera corridor.
+  isle(1372, -88, trackY(1372) - 5, 11, 9.4, meadow);
+  isle(1382, 72, trackY(1382) + 3, 13, 11.6, blossom, () => flower(k, gl, 0, 0.3, 0, 0.85, "#ffd7e6", "#fff1c2", 0.9));
+  isle(1468, -92, trackY(1468) - 7, 14, 13.8, rose, () => flower(k, gl, 2, 0.3, -2, 1.0, "#f6d0ff", "#ffe6b4", 1.7));
+  isle(1528, 38, trackY(1528) - 2, 12, 15.1, meadow, () => flower(k, gl, -3, 0.3, 0, 0.9, "#ffcfd4", "#fff0bc", 2.5));
+  isle(1556, -96, trackY(1556) - 4, 15, 17.5, blossom);
   isle(1572, 92, trackY(1572) + 6, 18, 19.9, rose, () => flower(k, gl, 0, 0.3, 0, 1.1, "#ffd2e2", "#fff2c8", 0.2));
-  isle(1362, 26, trackY(1362) - 6, 9, 21.2, meadow);
-  isle(1510, -30, trackY(1510) - 11, 9, 23.7, blossom);
+  isle(1362, 28, trackY(1362) - 6, 9, 21.2, meadow);
+  isle(1510, -86, trackY(1510) - 11, 9, 23.7, blossom);
 
   // Water spilling off the cloudfall island, and a smaller one nearby
-  group.add(cloudfall(fall.x, fall.y + 0.4, fall.z + 16.4, fall.y - CLOUD + 2, 5.2));
-  group.add(cloudfall(fall.x - 5, fall.y + 0.3, fall.z + 15.6, fall.y - CLOUD + 1, 2.0));
-  banks.push({ x: fall.x + 1, y: CLOUD + 2, z: fall.z + 18, w: 14, h: 5, a: 0.85 });
+  group.add(cloudfall(fall.x, fall.y + 0.4, fall.z + 14.0, fall.y - CLOUD + 2, 5.2));
+  group.add(cloudfall(fall.x - 5, fall.y + 0.3, fall.z + 13.4, fall.y - CLOUD + 1, 2.0));
+  banks.push({ x: fall.x + 1, y: CLOUD - 1, z: fall.z + 16, w: 12, h: 3.5, a: 0.36 });
 
   // Arched bridge from the near island to the moonpetal island
   lanternBridge(k, gl, [
@@ -221,14 +222,14 @@ export function skyflower(): World {
     const y = trackY(x);
     const z = trackZ(x) - 4.4;
     lampPost(k, gl, x, y, z, 3.1, "#ffd196", 0.85);
-    banks.push({ x, y: y - 7.5, z: z - 14, w: 26, h: 3.2, a: 0.42 });
+    banks.push({ x, y: CLOUD - 1, z: z - 26, w: 22, h: 3, a: 0.2 });
   }
 
-  // Cloud floor under the whole valley
-  for (let i = 0; i < 26; i++) {
+  // Cloud floor stays well below the rails and clear of the camera corridor
+  for (let i = 0; i < 22; i++) {
     const x = START + r() * (END - START);
-    const z = trackZ(x) + (r() < 0.5 ? -1 : 1) * (10 + r() * 130);
-    banks.push({ x, y: CLOUD + r() * 4, z, w: 30 + r() * 42, h: 4 + r() * 5, a: 0.55 });
+    const z = trackZ(x) + (r() < 0.5 ? -1 : 1) * (28 + r() * 120);
+    banks.push({ x, y: CLOUD - 2 + r() * 2, z, w: 24 + r() * 26, h: 3 + r() * 2, a: 0.28 });
   }
 
   group.add(instances(tuft(7, "#d998b4", "#ffe0e8", 6, 2), M.canopy, crowns));
@@ -238,7 +239,7 @@ export function skyflower(): World {
     x: START + r() * (END - START), y: trackY(1450) + 8 + r() * 22, z: trackZ(1450) + (r() - 0.5) * 140,
     r: 7 + r() * 15, s: 0.45 + r() * 0.45,
   })), "#ffe2e8"));
-  group.add(motes({ count: 260, box: [90, 40, 90], velocity: [0.35, -0.16, 0.12], sway: 1.4, size: [0.025, 0.06], color: "#ffd2e4", color2: "#fff2c8", power: 2.1, blink: 0.35, soft: 0.6 }));
+  group.add(motes({ count: 160, box: [90, 40, 90], velocity: [0.35, -0.16, 0.12], sway: 1.4, size: [0.025, 0.055], color: "#ffd2e4", color2: "#fff2c8", power: 1.4, blink: 0.35, soft: 0.6 }));
 
   return {
     group,

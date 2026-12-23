@@ -104,8 +104,8 @@ export const U = {
   uFog: { value: new THREE.Vector4(0.003, 0.01, 0.1, 0) },
   uFogBase: { value: 0 },
   uLamp: { value: 1 },
-  uCar: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
-  uCarDir: { value: Array.from({ length: 6 }, () => new THREE.Vector3(1, 0, 0)) },
+  uCar: { value: Array.from({ length: 7 }, () => new THREE.Vector4()) },
+  uCarDir: { value: Array.from({ length: 7 }, () => new THREE.Vector3(1, 0, 0)) },
   uCarTint: col("#ffb35c"),
 };
 
@@ -153,12 +153,12 @@ vec3 atmos(vec3 col, vec3 wp){ return mix(col, hazeColor(wp), hazeAmount(wp)); }
 
 /** Each lit coach behaves like a strip light, so passing windows warm the land. */
 export const TRAIN_LIGHT_PARS = /* glsl */ `
-uniform vec4 uCar[6];
-uniform vec3 uCarDir[6];
+uniform vec4 uCar[7];
+uniform vec3 uCarDir[7];
 uniform vec3 uCarTint;
 vec3 trainLight(vec3 p, vec3 n){
   float sum = 0.0;
-  for(int i = 0; i < 6; i++){
+  for(int i = 0; i < 7; i++){
     vec3 c = uCar[i].xyz;
     vec3 l = c + uCarDir[i] * clamp(dot(p - c, uCarDir[i]), -4.3, 4.3) - p;
     float d2 = dot(l, l);
